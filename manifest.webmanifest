@@ -1,0 +1,16 @@
+{
+  "name": "Visites médicales – Saint Joseph La Salle Lorient",
+  "short_name": "Visites médicales",
+  "description": "Organisation et suivi des visites médicales obligatoires",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0068b4",
+  "lang": "fr",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

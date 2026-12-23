@@ -141,10 +141,26 @@
   function barre() {
     if (document.getElementById('hBar')) return;
     const b = document.createElement('div'); b.id = 'hBar';
-    b.innerHTML = `<span>${esc(membre.nom || session.user.email)}${membre.role === 'admin' ? ' · administration' : ''}</span><button type="button" data-h="mdp">Mot de passe</button><button type="button" data-h="out">Se déconnecter</button>`;
+    b.innerHTML = `<span>${esc(membre.nom || session.user.email)}${membre.role === 'admin' && !/admin/i.test(membre.nom || '') ? ' · administration' : ''}</span><button type="button" data-h="inst" hidden>📲 Installer l’application</button><button type="button" data-h="mdp">Mot de passe</button><button type="button" data-h="out">Se déconnecter</button>`;
     b.querySelector('[data-h=mdp]').onclick = changerMdp; b.querySelector('[data-h=out]').onclick = sortir;
-    document.body.appendChild(b);
+    b.querySelector('[data-h=inst]').onclick = installer;
+    document.body.appendChild(b); majInst();
   }
+  /* ---------------- installation sur l'ordinateur ou la tablette ---------------- */
+  let instEvt = null;
+  const autonome = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const apple = () => /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !/Chrome|Edg|CriOS|EdgiOS/.test(navigator.userAgent);
+  function majInst(fini) {
+    const b = document.querySelector('#hBar [data-h=inst]'); if (!b) return;
+    b.hidden = !!(fini || autonome() || !(instEvt || apple()));
+  }
+  async function installer() {
+    if (instEvt) { instEvt.prompt(); const r = await instEvt.userChoice.catch(() => null); instEvt = null; majInst(r && r.outcome === 'accepted'); return; }
+    alert('Pour installer l’application :\n• Sur iPhone ou iPad (Safari) : bouton Partager, puis « Sur l’écran d’accueil ».\n• Sur Mac (Safari) : menu Fichier, puis « Ajouter au Dock ».\n• Sur PC (Edge ou Chrome) : icône d’installation à droite de la barre d’adresse.');
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; majInst(); });
+  window.addEventListener('appinstalled', () => majInst(true));
+  if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
   async function apresConnexion() {
     const s = await sb.auth.getSession(); session = s.data.session;
     if (!session) { ecranConnexion(); return; }
