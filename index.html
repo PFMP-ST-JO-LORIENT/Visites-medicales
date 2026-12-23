@@ -177,9 +177,14 @@ nav [data-v=contacts]{--tc:var(--s-pnk);--tt:#fff}nav [data-v=param]{--tc:var(--
 @media(max-width:700px){.avb{grid-template-columns:1fr}.ctr{grid-template-columns:90px minmax(0,1fr) max-content}.rot{grid-template-columns:76px minmax(0,1fr)}.rot .t{font-size:24px}}
 @media(max-width:600px){.f3{grid-template-columns:1fr 1fr}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.kc.fin{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 5%,var(--card))}
+.kch{display:flex;align-items:center;gap:8px;margin-bottom:6px}.kc ul{list-style:none;margin:8px 0 0;padding:0}.kc li{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line)}.kc li.nc{opacity:.55}
+.ckb{width:26px;height:26px;flex:none;border-radius:7px;border:2px solid var(--line);background:#fff;font:800 16px/1 sans-serif;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.ckb[aria-pressed=true]{background:var(--grn);border-color:var(--grn)}.ckb:hover{border-color:var(--grn)}.ckn{width:26px;text-align:center;flex:none;color:var(--mut)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<meta name="vm-version" content="2026-12-23T20:33:08Z">
+<meta name="vm-version" content="2026-12-23T21:11:56Z">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
@@ -380,10 +385,10 @@ function classRange(c){const l=Object.values(E).filter(e=>concerne(e)&&e.classe=
 /* ---------- head & render ---------- */
 function paintHead(){$('#etabName').textContent=C.nom||'Visites médicales';$('#logoBox').innerHTML=C.logo?`<img src="${esc(C.logo)}" alt="Logo de l’établissement">`:'<button class="logoph" data-a="logo" title="Ajouter le logo">Ajouter le logo</button>';document.title='Visites médicales · '+(C.nom||'');const dl=$('#gsl');if(dl){GS={};dl.innerHTML=Object.values(E).sort(sortEl).map(e=>{const l=e.nom+' '+e.prenom+' · '+(e.classe||'');GS[l]=e.id;return`<option value="${esc(l)}"></option>`}).join('')}}
 let GS={};
-const GRP=[['eleves',['eleves']],['contacts',['contacts']],['param',['param']],['planning',['planning']],['pp',['pp','convoc']],['tdb',['tdb','suivi','sign','docs']]];
-const SUBL={planning:'Planning des rotations',rot:'Appels en classe',pp:'Professeurs principaux',convoc:'Élèves et familles',tdb:'Tableau de bord',suivi:'Suivi par classe',sign:'Certificats et envois',docs:'Numérisation papier'};
+const GRP=[['eleves',['eleves']],['contacts',['contacts']],['param',['param']],['planning',['planning']],['pp',['pp','convoc']],['tdb',['tdb','classes','suivi','sign','docs']]];
+const SUBL={planning:'Planning des rotations',rot:'Appels en classe',pp:'Professeurs principaux',convoc:'Élèves et familles',tdb:'Tableau de bord',classes:'Classes et validation',suivi:'Suivi par classe',sign:'Certificats et envois',docs:'Numérisation papier'};
 const grpOf=v=>GRP.find(g=>g[1].includes(v))||GRP[5];
-function render(){paintHead();const G=grpOf(UI.v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===G[0]));if(!ready){$('#app').innerHTML='<p class="sub">Chargement des données…</p>';return}$('#app').innerHTML=(G[1].length>1?`<div class="subnav" role="tablist">${G[1].map(v=>`<button data-a="sub" data-sv="${v}" aria-current="${v===UI.v}">${SUBL[v]}</button>`).join('')}</div>`:'')+({contacts:vContacts,sign:vSign,tdb:vTdb,eleves:vEl,planning:vPlan,docs:vDocs,suivi:vSuivi,pp:vPP,convoc:vConv,param:vParam})[UI.v]();if(FICHE&&$('#dlg').open)renderFiche()}
+function render(){paintHead();const G=grpOf(UI.v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===G[0]));if(!ready){$('#app').innerHTML='<p class="sub">Chargement des données…</p>';return}$('#app').innerHTML=(G[1].length>1?`<div class="subnav" role="tablist">${G[1].map(v=>`<button data-a="sub" data-sv="${v}" aria-current="${v===UI.v}">${SUBL[v]}</button>`).join('')}</div>`:'')+({contacts:vContacts,sign:vSign,tdb:vTdb,eleves:vEl,planning:vPlan,docs:vDocs,suivi:vSuivi,classes:vCls,pp:vPP,convoc:vConv,param:vParam})[UI.v]();if(FICHE&&$('#dlg').open)renderFiche()}
 const dayChips=()=>{if(!C.dates.includes(UI.day))UI.day=C.dates.includes(today())?today():C.dates[0];return`<div class="chips">${C.dates.map(d=>`<button class="chip" data-a="day" data-d="${esc(d)}" aria-pressed="${d===UI.day}">${esc(fdate(d))}</button>`).join('')}</div>`};
 
 /* ---------- tableau de bord ---------- */
@@ -410,7 +415,7 @@ function vTdb(){
   <div class="tiles">${T.map(([k,l,n,c])=>`<button data-a="goSuivi" data-et="${k}" style="--c:${c}"><b>${n}</b><span>${l}</span></button>`).join('')}</div>
   <div class="tdb2"><div class="card"><h3>Prochaines dates</h3>${up.length?up.slice(0,6).map(x=>`<div class="upd"><div class="updd"><b>${esc(fdate(x.d))}</b>${x.d===today()?' <span class="pill st-passe">aujourd’hui</span>':''}</div>${x.meds.map(o=>`<div class="updm"><span class="sub">${esc(o.m?.nom||'')}${o.m?.salle?' · '+esc(o.m.salle):''}</span>${o.cls.map(c=>`<div class="updc">${ctag(c.c)}<span>${hm(c.a)} – ${hm(c.b)}</span><span class="sub">${c.n} élève(s)</span></div>`).join('')}</div>`).join('')}</div>`).join('')+(up.length>6?`<p class="sub" style="margin:8px 0 0">et ${up.length-6} autre(s) date(s) : voir l’étape 4.</p>`:''):'<p class="sub">Aucune date à venir avec des élèves convoqués.</p>'}</div>
   <div class="card"><h3>À traiter</h3>${V.length?`<div class="vig">${V.map(([k,c,l,h])=>`<button data-a="goSuivi" data-et="${k}" style="--c:${c}"><b>${g[k]}</b><span>${l}<small>${h}</small></span><span class="sub">Voir</span></button>`).join('')}</div>${g.reprog?'<button class="btn pri" style="margin-top:10px" data-a="autoReprog">Reprogrammer automatiquement les non reçus</button>':''}`:g.n&&!rest?'<div class="done" style="margin-top:10px">Aucun oubli : tous les élèves à voir sont passés.</div>':'<p class="sub">Rien à signaler pour l’instant.</p>'}
-  <h3 style="margin-top:18px">Avancement par classe</h3>${cl.map(c=>{const r=sumOf(all.filter(e=>e.classe===c));return`<button class="clp" data-a="goSuivi" data-c="${esc(c)}">${ctag(c)}<div class="prog"><i style="width:${r.n?r.recu/r.n*100:0}%;background:var(--grn)"></i></div><span><b>${r.recu}</b>/${r.n}</span></button>`}).join('')||'<p class="sub">Aucune classe.</p>'}</div></div>
+  <div class="bar" style="margin-top:18px"><h3 style="margin:0">Avancement par classe</h3><span class="sp"></span><button class="btn sm pri" data-a="sub" data-sv="classes">Valider les passages par classe</button></div>${cl.map(c=>{const r=sumOf(all.filter(e=>e.classe===c));return`<button class="clp" data-a="goSuivi" data-c="${esc(c)}">${ctag(c)}<div class="prog"><i style="width:${r.n?r.recu/r.n*100:0}%;background:var(--grn)"></i></div><span><b>${r.recu}</b>/${r.n}</span></button>`}).join('')||'<p class="sub">Aucune classe.</p>'}</div></div>
   ${horsCard()}`;
 }
 
@@ -561,6 +566,16 @@ async function viewCert(e){
 const ETF=[['','Tous les élèves'],['convoque','Convoqués, à venir'],['apointer','Passage à pointer'],['recu','Reçus'],['reprog','Non reçus, à reprogrammer'],['nonpu','N’ont pas pu passer (absents, non reçus)'],['inc','Reçus, dossier incomplet'],['reprogd','Reprogrammés'],['sans','Sans créneau'],['noavis','Reçus sans avis'],['fav','Avis favorable'],['res','Avis sous réserve'],['def','Avis défavorable'],['nocert','Certificat manquant'],['maj','Majeurs'],['hors','À revoir ultérieurement (hors période)']];
 function matchEt(e,f){const t=etat(e);if(!f)return true;if(f==='reprogd')return t==='convoque'&&nonCount(e)>0;if(f==='inc')return hasInc(e);if(f==='nonpu')return concerne(e)&&e.statut!=='passe'&&(nonCount(e)>0||e.statut==='absent');if(f==='noavis')return t==='recu'&&!e.avis;if(f==='fav'||f==='res'||f==='def')return e.avis===f&&concerne(e);if(f==='nocert')return t==='recu'&&!hasCert(e);return t===f}
 function actBtns(e){const t=etat(e),id=esc(e.id);if(t==='recu')return hasInc(e)?`<button class="btn sm" data-a="fiche" data-id="${id}">Dossier incomplet</button>`:'';if(t==='convoque'||t==='apointer')return`<button class="btn sm" data-a="recu" data-id="${id}">Reçu</button><button class="btn sm" data-a="recuInc" data-id="${id}" title="Reçu, mais carnet de santé ou fiche manquants">Reçu, dossier incomplet</button><button class="btn sm" data-a="non" data-id="${id}">Non reçu</button>`;if(t==='reprog'||t==='sans')return`<button class="btn sm pri" data-a="reprog" data-id="${id}">Reprogrammer</button>`;return''}
+function vCls(){
+  const all=Object.values(E),cl=classesList(),g=sumOf(all);UI.ch??=false;
+  const cards=cl.map(c=>{const L=all.filter(e=>e.classe===c).sort((a,b)=>!concerne(a)-!concerne(b)||sortEl(a,b)),r=sumOf(L),fini=r.n&&r.recu===r.n;
+    if(UI.ch&&fini)return'';
+    return`<section class="kc${fini?' fin':''}"><div class="kch">${ctag(c)}<span class="sp"></span><b>${r.recu}/${r.n}</b>${fini?'<span class="pill st-passe">✓ Classe terminée</span>':''}</div><div class="prog"><i style="width:${r.n?r.recu/r.n*100:0}%;background:var(--grn)"></i></div>
+    <ul>${L.map(e=>{const t=etat(e),c2=concerne(e),s=slotOf(e.id),ok=t==='recu';return`<li class="${c2?'':'nc'}">${c2?`<button class="ckb" data-a="recu" data-id="${esc(e.id)}" aria-pressed="${ok}" aria-label="${esc(e.nom+' '+e.prenom)} : visite passée" title="${ok?'Visite passée : cliquer pour annuler':'Cocher quand la visite est passée'}">${ok?'✓':''}</button>`:'<span class="ckn" title="Non concerné">–</span>'}<button class="lnk" data-a="fiche" data-id="${esc(e.id)}">${esc(e.nom)} ${esc(e.prenom)}</button><span class="sp"></span><span class="sub">${!c2?(t==='maj'?'majeur':t==='hors'?'à revoir plus tard':'dispensé'):ok?(e.avis?esc(AV[e.avis]||''):'passé'):s?esc(fshort(s.d))+' '+hm(s.t):t==='reprog'?'non reçu':'sans créneau'}</span></li>`}).join('')}</ul></section>`}).join('');
+  return`<h2>Classes et validation des visites</h2><p class="note">Cochez un élève quand il a passé sa visite (même effet que « Reçu »). Cliquer de nouveau annule. Le nom ouvre la fiche (avis, dossier incomplet, certificat).</p>
+  <div class="bar" style="margin:10px 0 14px"><b>${g.recu}/${g.n}</b><span class="sub">élèves vus au total</span><span class="sp"></span><label class="ck"><input type="checkbox" data-f="hideFin" ${UI.ch?'checked':''}> Masquer les classes terminées</label></div>
+  ${cl.length?`<div class="kgrid">${cards||'<div class="done">Toutes les classes sont terminées.</div>'}</div>`:'<p class="sub">Aucune classe : importez les élèves à l’étape 1.</p>'}`;
+}
 function vSuivi(){
   const all=Object.values(E),cl=classesList(),q=nrm(UI.q);
   const base=all.filter(e=>!UI.cls||e.classe===UI.cls),r=sumOf(base);
@@ -1057,6 +1072,7 @@ if(t.id==='dsto'){UI.dsto=t.value;const b=$('[data-a=sendAll]');if(b)b.disabled=
   saveCfg()});
 document.addEventListener('change',ev=>{const t=ev.target,f=t.dataset.f;
   if(t.id==='mc'){UI.mc=t.value;return render()}
+  if(f==='hideFin'){UI.ch=t.checked;return render()}
   if(t.id==='sgm'){UI.sm=t.value;return render()}if(t.id==='sgd'){UI.sd=t.value;return render()}if(t.id==='sgc'){UI.sc=t.value;return render()}
   if(f==='sel'){t.checked?UNSEL.delete(t.dataset.id):UNSEL.add(t.dataset.id);return render()}
   if(f==='selAll'){signList().forEach(e=>t.checked?UNSEL.delete(e.id):UNSEL.add(e.id));return render()}
