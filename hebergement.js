@@ -180,15 +180,16 @@
   const snap = c => ({ docs: [...col(c).entries()].map(([id, v]) => ({ id, exists: true, data: () => v })) });
   const emit = c => (subs[c] || []).forEach(f => { try { f(); } catch (e) { console.error(e); } });
   async function chargerTout() {
-    const vu = new Set(); let de = 0;
+    const vu = new Set(), chg = new Set(), premier = !charge; let de = 0;
     for (;;) {
       const { data, error } = await sb.from('docs').select('col,id,data').order('col').order('id').range(de, de + 999);
       if (error) throw error;
-      for (const x of data) { col(x.col).set(x.id, x.data); vu.add(x.col + '\u0000' + x.id); }
+      for (const x of data) { const o = col(x.col).get(x.id); if (o === undefined || JSON.stringify(o) !== JSON.stringify(x.data)) { col(x.col).set(x.id, x.data); chg.add(x.col); } vu.add(x.col + '\u0000' + x.id); }
       if (data.length < 1000) break; de += 1000;
     }
-    for (const [c, m] of Object.entries(cache)) for (const id of [...m.keys()]) if (!vu.has(c + '\u0000' + id)) m.delete(id);
-    charge = true; Object.keys(subs).concat(Object.keys(cache)).forEach(emit);
+    for (const [c, m] of Object.entries(cache)) for (const id of [...m.keys()]) if (!vu.has(c + '\u0000' + id)) { m.delete(id); chg.add(c); }
+    charge = true; window.claude.hosted && (window.claude.hosted.lu = new Date());
+    (premier ? Object.keys(subs).concat(Object.keys(cache)) : [...chg]).forEach(emit);
   }
   function ecouter() {
     canal = sb.channel('docs-' + Math.random().toString(36).slice(2))
@@ -202,6 +203,10 @@
       });
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && charge) chargerTout().catch(() => {}); });
+  // filet de sécurité : relecture complète toutes les 45 s quand la page est visible, et au retour sur la fenêtre
+  setInterval(() => { if (document.visibilityState === 'visible' && charge) chargerTout().catch(() => {}); }, 45000);
+  window.addEventListener('focus', () => { if (charge) chargerTout().catch(() => {}); });
+  window.addEventListener('online', () => { if (charge) chargerTout().catch(() => {}); });
   const erreur = e => { const x = new Error(e && e.message || 'erreur'); x.code = (e && e.code === '42501') || /row-level security|permission/i.test(x.message) ? 'denied' : /quota|space|size/i.test(x.message) ? 'quota_exceeded' : 'network'; return x; };
   async function ecrire(c, id, obj) {
     const { error } = await sb.from('docs').upsert({ col: c, id, data: obj }, { onConflict: 'col,id' });
