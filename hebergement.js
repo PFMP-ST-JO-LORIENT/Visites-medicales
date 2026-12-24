@@ -305,3 +305,38 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
+
+/* ---------------- nouvelle version de l'application ----------------
+   Vérifie régulièrement si une version plus récente est en ligne et propose de recharger. */
+(function () {
+  const meta = document.querySelector('meta[name="vm-version"]'), mine = meta ? meta.content : '';
+  if (!mine) return;
+  const fr = v => { const d = new Date(v); return isNaN(d) ? v : d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  window.claude && window.claude.hosted && (window.claude.hosted.version = fr(mine));
+  const tag = () => { const s = document.getElementById('sync'); if (!s || document.getElementById('vmVer')) return; const v = document.createElement('small'); v.id = 'vmVer'; v.style.cssText = 'opacity:.7;margin-left:6px'; v.textContent = '· version du ' + fr(mine); s.after(v); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', tag) : tag(); setTimeout(tag, 1500);
+  let shown = false;
+  async function check() {
+    if (shown || document.visibilityState !== 'visible') return;
+    try {
+      const r = await fetch('index.html?v=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const m = (await r.text()).match(/<meta name="vm-version" content="([^"]+)"/);
+      if (!m || m[1] <= mine) return;
+      shown = true;
+      const b = document.createElement('div');
+      b.setAttribute('role', 'alert');
+      b.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#0068b4;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center;font:600 15px system-ui,sans-serif;max-width:calc(100% - 24px)';
+      b.innerHTML = '<span>Une nouvelle version de l’application est disponible.</span>';
+      const k = document.createElement('button');
+      k.textContent = 'Mettre à jour';
+      k.style.cssText = 'background:#fff;color:#0068b4;border:0;border-radius:8px;padding:8px 14px;font:700 15px system-ui,sans-serif;cursor:pointer';
+      k.onclick = async () => { try { const ks = await caches.keys(); await Promise.all(ks.map(x => caches.delete(x))); const rg = await navigator.serviceWorker?.getRegistration(); await rg?.update(); } catch (x) {} location.replace(location.pathname + '?maj=' + Date.now() + location.hash); };
+      b.appendChild(k); document.body.appendChild(b);
+    } catch (x) {}
+  }
+  setTimeout(check, 4000);
+  setInterval(check, 60000);
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('focus', check);
+})();
