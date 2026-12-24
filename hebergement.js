@@ -32,9 +32,10 @@
   #hBar button{border:1px solid #dde3ee;background:#f7f9fd;border-radius:999px;padding:5px 10px;font:inherit;color:#14213d;cursor:pointer}
   @media print{#hBar{display:none}}`;
   let gate = null;
+  function styler() { if (document.getElementById('hCss')) return; const st = document.createElement('style'); st.id = 'hCss'; st.textContent = css; document.head.appendChild(st); }
   function showGate(html) {
     if (!gate) {
-      const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+      styler();
       gate = document.createElement('div'); gate.id = 'hGate'; gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true');
       (document.body || document.documentElement).appendChild(gate);
     }
@@ -140,6 +141,7 @@
 
   function barre() {
     if (document.getElementById('hBar')) return;
+    styler();
     const b = document.createElement('div'); b.id = 'hBar';
     b.innerHTML = `<span>${esc(membre.nom || session.user.email)}${membre.role === 'admin' && !/admin/i.test(membre.nom || '') ? ' · administration' : ''}</span><button type="button" data-h="inst" hidden>📲 Installer l’application</button><button type="button" data-h="mdp">Mot de passe</button><button type="button" data-h="out">Se déconnecter</button>`;
     b.querySelector('[data-h=mdp]').onclick = changerMdp; b.querySelector('[data-h=out]').onclick = sortir;
