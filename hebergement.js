@@ -275,7 +275,9 @@
     },
     async invite({ email, nom, role }) { ok(await sb.from('invitations').upsert({ email: String(email).trim().toLowerCase(), nom: nom || '', role: role === 'admin' ? 'admin' : 'equipe' })); },
     async uninvite(email) { ok(await sb.from('invitations').delete().eq('email', email)); },
-    async remove(user_id) { ok(await sb.rpc('retirer_membre', { p_user: user_id })); }
+    async remove(user_id) { ok(await sb.rpc('retirer_membre', { p_user: user_id })); },
+    async setRole(user_id, role) { ok(await sb.rpc('changer_role', { p_user: user_id, p_role: role })); },
+    async transfer(user_id) { ok(await sb.rpc('transferer_propriete', { p_user: user_id })); }
   };
   const api = { membre: null, role: '', signOut: sortir, changePassword: changerMdp, admin, lien };
 
