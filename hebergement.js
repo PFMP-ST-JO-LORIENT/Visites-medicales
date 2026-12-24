@@ -279,7 +279,7 @@
     async setRole(user_id, role) { ok(await sb.rpc('changer_role', { p_user: user_id, p_role: role })); },
     async transfer(user_id) { ok(await sb.rpc('transferer_propriete', { p_user: user_id })); }
   };
-  const api = { membre: null, role: '', signOut: sortir, changePassword: changerMdp, admin, lien };
+  const api = { membre: null, role: '', signOut: sortir, changePassword: changerMdp, admin, lien, recharger: () => { if (charge) chargerTout().catch(() => {}); } };
 
   window.claude = {
     hosted: api,
