@@ -189,7 +189,7 @@ nav [data-v=contacts]{--tc:var(--s-pnk);--tt:#fff}nav [data-v=param]{--tc:var(--
 .frp{margin:0 0 12px;gap:6px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}.ppc .f2 input{margin-top:4px;width:100%}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<meta name="vm-version" content="2026-12-24T03:53:28Z">
+<meta name="vm-version" content="2026-12-24T03:55:13Z">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
@@ -785,8 +785,8 @@ async function rotPdf(c){const{PDFDocument,StandardFonts,rgb}=PDFLib,doc=await P
   const need=h=>{if(y-h<M+30)newPage()};
   newPage();
   pg.drawRectangle({x:M,y:y-14,width:W-2*M,height:40,color:blue});T('CLASSE '+c,M+14,y,{s:22,b:true,c:rgb(1,1,1)});y-=44;
-  T('Rotation de la visite médicale obligatoire',M,y,{s:15,b:true});y-=20;
-  if(pp.nom){T('À l’attention de '+pp.nom+', professeur(e) principal(e)',M,y,{s:10,c:grey});y-=14}
+  T('Rotation de la visite médicale obligatoire',M,y,{s:15,b:true});y-=20;{const sl=[...new Set(r.g.map(G=>G.m?.salle).filter(Boolean))];if(sl.length){T('Lieu des visites : salle '+sl.join(', salle '),M,y,{s:12,b:true,c:pink});y-=18}}
+  T('Professeur(e) principal(e) : '+(pp.nom||'à renseigner'),M,y,{s:11,b:true});y-=16;
   T(`${r.n} élève(s) mineur(s) concerné(s)${r.recus?' · '+r.recus+' déjà reçu(s)':''}${r.maj.length?' · '+r.maj.length+' majeur(s) non concerné(s)':''}`,M,y,{s:10,c:grey});y-=22;
   for(const G of r.g){need(70);pg.drawRectangle({x:M,y:y-6,width:W-2*M,height:22,color:rgb(.91,.95,.99)});T(fdateY(G.d).replace(/^./,x=>x.toUpperCase()),M+8,y,{s:11,b:true,c:blue});const md=(G.m?.nom||'')+(G.m?.salle?' · '+G.m.salle:'');T(md,W-M-8-F.widthOfTextAtSize(pdfSafe(md),10),y,{s:10});y-=26;
     T('Passage',M+8,y,{s:9,b:true,c:grey});T('Élève',M+90,y,{s:9,b:true,c:grey});y-=6;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.5,color:rgb(.8,.82,.86)});y-=13;
@@ -806,10 +806,10 @@ async function dayPdf(days){const{PDFDocument,StandardFonts,rgb}=PDFLib,doc=awai
   const T=(t,x,yy,o={})=>pg.drawText(pdfSafe(t),{x,y:yy,size:o.s||10,font:o.b?B:F,color:o.c||rgb(.1,.1,.12)});
   const newPage=()=>{pg=doc.addPage([W,H]);y=H-M;if(logo){const sc=46/logo.height;pg.drawImage(logo,{x:M,y:y-46,width:logo.width*sc,height:46})}const lx=M+(logo?logo.width*46/logo.height+12:0);T(C.nom,lx,y-20,{s:14,b:true,c:blue});T('Visites médicales des élèves mineurs · programmation',lx,y-36,{s:9,c:grey});y-=58;pg.drawRectangle({x:M,y,width:W-2*M,height:3,color:blue});pg.drawRectangle({x:M+(W-2*M)*.7,y,width:(W-2*M)*.3,height:3,color:pink});y-=24};
   const need=h=>{if(y-h<M+30)newPage()};newPage();
-  for(const D of progData(days)){need(80);pg.drawRectangle({x:M,y:y-12,width:W-2*M,height:34,color:blue});T(fdateY(D.d).replace(/^./,x=>x.toUpperCase()),M+12,y,{s:16,b:true,c:rgb(1,1,1)});y-=40;
+  for(const D of progData(days)){need(80);pg.drawRectangle({x:M,y:y-12,width:W-2*M,height:34,color:blue});T(fdateY(D.d).replace(/^./,x=>x.toUpperCase()),M+12,y,{s:16,b:true,c:rgb(1,1,1)});{const sl=[...new Set(D.meds.map(x=>x.m.salle).filter(Boolean))];const st=sl.length?'Lieu : salle '+sl.join(', salle '):'Lieu : à préciser';T(st,W-M-12-B.widthOfTextAtSize(pdfSafe(st),12),y+1,{s:12,b:true,c:rgb(1,1,1)})}y-=40;
     for(const{m,l}of D.meds){need(60);const md=m.nom+(m.salle?' · '+m.salle:'');pg.drawRectangle({x:M,y:y-6,width:W-2*M,height:22,color:rgb(.91,.95,.99)});T(md,M+8,y,{s:11,b:true,c:blue});const tt=`${hm(l[0].t)} – ${hm(l[l.length-1].t+(+m.dur||15))} · ${l.length} élève(s)`;T(tt,W-M-8-F.widthOfTextAtSize(pdfSafe(tt),10),y,{s:10});y-=26;
-      T('Heure',M+8,y,{s:9,b:true,c:grey});T('Élève',M+70,y,{s:9,b:true,c:grey});T('Classe',M+330,y,{s:9,b:true,c:grey});y-=6;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.5,color:rgb(.8,.82,.86)});y-=13;
-      for(const r of l){need(16);T(hm(r.t),M+8,y,{s:10,b:true});T(r.e.nom+' '+r.e.prenom+(r.e.prio===P[r.e.id]?'  (prioritaire)':''),M+70,y,{s:10});T(r.e.classe||'',M+330,y,{s:10});y-=15}y-=10}}
+      T('Heure',M+8,y,{s:9,b:true,c:grey});T('Élève',M+70,y,{s:9,b:true,c:grey});T('Classe',M+270,y,{s:9,b:true,c:grey});T('Professeur principal',M+360,y,{s:9,b:true,c:grey});y-=6;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.5,color:rgb(.8,.82,.86)});y-=13;
+      for(const r of l){need(16);T(hm(r.t),M+8,y,{s:10,b:true});T(r.e.nom+' '+r.e.prenom+(r.e.prio===P[r.e.id]?'  (prioritaire)':''),M+70,y,{s:10});T(r.e.classe||'',M+270,y,{s:10});T(ppOf(r.e.classe||'').nom||'—',M+360,y,{s:10,c:grey});y-=15}y-=10}}
   need(70);pg.drawRectangle({x:M,y:y-36,width:W-2*M,height:48,borderColor:pink,borderWidth:1,color:rgb(1,.96,.98)});T('Rappels',M+10,y-2,{s:10,b:true,c:pink});T('• Chaque élève devra impérativement se munir de son carnet de santé.',M+10,y-18,{s:10});T('• Éléments médicaux à transmettre au préalable à l’infirmière scolaire.',M+10,y-32,{s:10});
   const ps=doc.getPages();ps.forEach((q,i)=>{q.drawText(pdfSafe(`Document établi le ${fshort(today())} – page ${i+1}/${ps.length}`),{x:M,y:24,size:8,font:F,color:grey})});return doc.save()}
 function progDest(days){const D=progData(days),o=[],cls=new Set(),meds=new Set();D.forEach(x=>x.meds.forEach(({m,l})=>{meds.add(m.i);l.forEach(r=>cls.add(r.e.classe||''))}));
@@ -834,7 +834,7 @@ Pour toute question, n’hésitez pas à me contacter.
 
 Bien cordialement,
 {ETABLISSEMENT}`;
-function progVals(days){const D=progData(days);return{PERIODE:days.length>1?'du '+fdateY(days[0])+' au '+fdateY(days[days.length-1]):'du '+fdateY(days[0]),PROGRAMME:D.map(x=>fdateY(x.d).replace(/^./,c=>c.toUpperCase())+'\n'+x.meds.map(({m,l})=>{const g={};l.forEach(r=>{const c=r.e.classe||'';(g[c]??=[]).push(r.t)});return`  ${m.nom}${m.salle?' · salle '+m.salle:''}\n`+Object.entries(g).map(([c,t])=>`    - ${c} : de ${hm(Math.min(...t))} à ${hm(Math.max(...t)+(+m.dur||15))} (${t.length} élève(s))`).join('\n')}).join('\n')).join('\n\n'),ETABLISSEMENT:(sender().nom?sender().nom+'\n':'')+C.nom}}
+function progVals(days){const D=progData(days);return{PERIODE:days.length>1?'du '+fdateY(days[0])+' au '+fdateY(days[days.length-1]):'du '+fdateY(days[0]),PROGRAMME:D.map(x=>fdateY(x.d).replace(/^./,c=>c.toUpperCase())+'\n'+x.meds.map(({m,l})=>{const g={};l.forEach(r=>{const c=r.e.classe||'';(g[c]??=[]).push(r.t)});return`  ${m.nom}${m.salle?' · salle '+m.salle:''}\n`+Object.entries(g).map(([c,t])=>`    - ${c}${ppOf(c).nom?' (prof. principal : '+ppOf(c).nom+')':''} : de ${hm(Math.min(...t))} à ${hm(Math.max(...t)+(+m.dur||15))} (${t.length} élève(s))`).join('\n')}).join('\n')).join('\n\n'),ETABLISSEMENT:(sender().nom?sender().nom+'\n':'')+C.nom}}
 function progBody(days){return fill(C.progMsg||PROGMSG,progVals(days))}
 const ppFile=c=>ascii('Rotation_visite_medicale_'+c).replace(/[^\w-]+/g,'_')+'.pdf';
 const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)};
