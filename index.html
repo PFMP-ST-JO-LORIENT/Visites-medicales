@@ -199,9 +199,10 @@ tr.rmaj>td{background:#efe8f8}tr.rmaj>td:first-child{border-left:4px solid #7b5e
 .impl{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px}.impl thead th{position:sticky;top:0;background:var(--card,#fff);z-index:1}
 .mdl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mdc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 10px;font-size:13px}.mdc.past{opacity:.55}.mdc b{white-space:nowrap}.mdc select{padding:2px 4px;font-size:13px;min-height:0}
 .pps{display:grid;gap:8px;margin-top:8px}.ppr{display:grid;grid-template-columns:150px 1fr 1.2fr 170px;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px}.ppr.on{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 6%,transparent)}@media(max-width:760px){.ppr{grid-template-columns:1fr}}
+pre.pn{white-space:pre-wrap;font:15px/1.5 system-ui,sans-serif;background:#fff8fb;border:1px solid var(--line);border-radius:10px;padding:14px;max-width:760px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<meta name="vm-version" content="2026-12-24T16:33:47Z">
+<meta name="vm-version" content="2026-12-28T19:43:30Z">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
@@ -226,7 +227,7 @@ tr.rmaj>td{background:#efe8f8}tr.rmaj>td:first-child{border-left:4px solid #7b5e
     <button data-v="contacts"><span class="n">1</span>Paramètres</button>
     <button data-v="eleves"><span class="n">2</span>Élèves</button>
     <button data-v="param"><span class="n">3</span>Médecins</button>
-    <button data-v="familles"><span class="n">4</span>Familles</button>
+    <button data-v="familles"><span class="n">4</span>Messages</button>
     <button data-v="planning"><span class="n">5</span>Disponibilités et rotations</button>
     <button data-v="pp"><span class="n">6</span>Courriers</button>
     <button data-v="tdb" aria-current="true"><span class="n">7</span>Suivi et certificats</button>
@@ -541,7 +542,7 @@ function vEl(){
   const s=stats();
   return`<h2>2 · Élèves</h2>${imp}
   <div class="grid"><div class="card"><h3>Importer l’extraction Pronote</h3><p class="note">Fichier .csv ou Excel exporté de Pronote (liste des élèves avec classe et date de naissance), ou copier-coller du tableau. L’âge est calculé à la date de la visite ; une colonne « Majeur » est aussi reconnue.</p><div class="bar" style="margin-top:10px"><button class="btn pri" data-a="impFile">Choisir le fichier</button></div><textarea id="impTxt" style="margin-top:10px;min-height:80px" placeholder="…ou collez ici les lignes copiées depuis Pronote (avec la ligne d’en-têtes)"></textarea><div class="bar" style="margin-top:8px"><button class="btn" data-a="impPaste">Analyser le texte collé</button></div></div>
-  <div class="card"><h3>Courriels des familles</h3><p class="note">Les représentants légaux (import Pronote ou saisie) se gèrent maintenant à l’étape 4, Familles.</p><div class="bar" style="margin-top:10px"><button class="btn" data-a="goFam">Aller aux familles</button><span class="sub">${Object.values(E).filter(e=>concerne(e)&&(e.resp||[]).length).length} / ${s.conc} élèves à voir avec au moins un courriel</span></div></div>
+  <div class="card"><h3>Courriels des familles</h3><p class="note">Les représentants légaux (import Pronote ou saisie) sont facultatifs (option en bas de l’onglet 4 · Messages).</p><div class="bar" style="margin-top:10px"><button class="btn" data-a="goFam">Ouvrir 4 · Messages</button><span class="sub">${Object.values(E).filter(e=>concerne(e)&&(e.resp||[]).length).length} / ${s.conc} élèves à voir avec au moins un courriel</span></div></div>
   <div class="card"><h3>Ajouter un élève à la main</h3><form id="addF"><div class="f3" style="grid-template-columns:1fr 1fr"><label>Nom<input name="nom" required autocomplete="off"></label><label>Prénom<input name="prenom" required autocomplete="off"></label><label>Classe<select name="classe" required>${[...new Set([...C.classes.map(c=>c.nom),...Object.values(E).map(e=>e.classe)])].filter(Boolean).map(c=>`<option>${esc(c)}</option>`).join('')||'<option value="">Créez d’abord une classe</option>'}</select></label><label>Date de naissance<input type="date" name="naiss"></label><label>Régime<select name="regime"><option value="">non renseigné</option><option value="interne"${''==='interne'?' selected':''}>Interne</option><option value="dp"${''==='dp'?' selected':''}>Demi-pensionnaire</option><option value="externe"${''==='externe'?' selected':''}>Externe</option></select></label></div><label class="ck" style="margin-top:8px"><input type="checkbox" name="plan" checked> Le planifier tout de suite (premier créneau libre, chez le médecin de sa classe)</label><div class="bar" style="margin-top:10px"><button class="btn pri">Ajouter l’élève</button></div><p class="note">Nouvel élève arrivé après l’import : ajoutez-le ici. Élève sorti de l’établissement : bouton « Supprimer » sur sa ligne dans la liste, même au dernier moment ; son créneau est libéré.</p></form></div></div>
   <div class="sec"><div class="bar" style="margin-bottom:10px"><h2 style="margin:0">Élèves (${el.length})</h2><span class="sub">${s.conc} mineurs à voir · ${s.maj} majeurs écartés</span><span class="sp"></span><input type="search" id="q" placeholder="Rechercher un élève" value="${esc(UI.q)}" aria-label="Rechercher"><select id="fc" aria-label="Filtrer par classe"><option value="">Toutes les classes</option>${C.classes.map(c=>`<option${c.nom===UI.cls?' selected':''}>${esc(c.nom)}</option>`).join('')}</select></div>
   ${el.length?`<div class="scroll"><table class="stack"><thead><tr><th>Élève</th><th>Classe</th><th>Naissance</th><th>Statut</th><th>Créneau</th><th>Famille</th><th></th></tr></thead><tbody>${el.map(e=>{const a=age(e);return`<tr class="${majeur(e)?'maj':''}"><td><button class="lnk" data-a="fiche" data-id="${esc(e.id)}">${esc(e.nom)} ${esc(e.prenom)}</button></td><td>${esc(e.classe||'')}</td><td>${e.naiss?esc(fshort(e.naiss))+' <span class="sub">('+a+' ans)</span>':'<span class="sub">non renseignée</span>'}</td><td>${stPill(e)} ${avPill(e)}</td><td>${esc(slotTxt(e.id))}</td><td>${(e.resp||[]).length?`<span title="${esc(e.resp.map(r=>r.mail).join(', '))}">${e.resp.length} courriel(s)</span>`:majeur(e)?'':'<span class="warn">aucun courriel</span>'}</td><td><div class="bar"><button class="btn sm" data-a="edit" data-id="${esc(e.id)}">Modifier</button><button class="btn sm del" data-a="del" data-id="${esc(e.id)}">Supprimer</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Aucun élève pour l’instant : importez l’extraction Pronote.</div>'}</div>`;
@@ -1044,7 +1045,71 @@ function famCard(){const all=Object.values(E).filter(e=>!UI.fcc||e.classe===UI.f
   ${respPanel()}
   ${Object.keys(E).length?`<div class="bar" style="margin:10px 0"><select id="fcc" aria-label="Classe"><option value="">Toutes les classes</option>${classesList().map(c=>`<option${UI.fcc===c?' selected':''}>${esc(c)}</option>`).join('')}</select><input type="search" id="fq" placeholder="Rechercher un élève" value="${esc(UI.fq||'')}" style="flex:1;min-width:180px" aria-label="Rechercher un élève"><select id="fcf" aria-label="Filtre"><option value="">Tous</option><option value="sans"${UI.fcf==='sans'?' selected':''}>Sans courriel parent</option></select></div>
   <div class="scroll"><table class="camp stack"><thead><tr><th>Élève</th><th>Courriel(s) des parents</th><th>Courriel de l’élève</th></tr></thead><tbody>${l.filter(e=>UI.fcf!=='sans'||!(e.resp||[]).length).map(e=>{const rm=(e.resp||[]).map(r=>r.mail).join(', ');return`<tr><td class="nm">${esc(e.nom)} ${esc(e.prenom)}<div class="sub">${esc(e.classe||'')}${majeur(e)?' · majeur':''}</div></td><td><input data-f="famMail" data-id="${esc(e.id)}" value="${esc(rm)}" placeholder="parent1@…, parent2@…" aria-label="Courriels des parents de ${esc(e.nom)} ${esc(e.prenom)}">${(e.resp||[]).some(r=>r.nom)?`<div class="sub">${esc(e.resp.map(r=>r.nom).filter(Boolean).join(' · '))}</div>`:''}</td><td><input type="email" data-f="elMail" data-id="${esc(e.id)}" value="${esc(e.mel||'')}" placeholder="eleve@…" aria-label="Courriel de ${esc(e.nom)} ${esc(e.prenom)}"></td></tr>`}).join('')||'<tr><td colspan="3" class="sub">Aucun élève pour ce filtre.</td></tr>'}</tbody></table></div>`:'<p class="sub">Importez d’abord les élèves (étape 2).</p>'}</div>`}
-function vFam(){return`<h2>4 · Familles : courriels des parents</h2><p class="note">Courriels des représentants légaux et des élèves, importés de Pronote ou saisis ici. Les médecins et l’infirmière sont à l’étape 3 ; les DDFPT, le secrétariat, la vie scolaire et les professeurs principaux dans l’étape 1 · Paramètres.</p>${famCard()}`}
+const MSGPAR=`Visite médicale obligatoire – {CLASSE}
+
+Madame, Monsieur,
+
+Votre enfant passera la visite médicale obligatoire au lycée :
+{ROTATION}
+
+IMPORTANT : il doit impérativement apporter son CARNET DE SANTÉ ce jour-là.
+Sans carnet de santé, la visite ne pourra pas avoir lieu : vous devrez alors prendre vous-même rendez-vous auprès d’un médecin ou d’un centre de santé extérieur.
+
+Pensez à le glisser dans son sac dès la veille.
+
+{SIGNATURE}
+{ETABLISSEMENT}`;
+const MSGELV=`Ta visite médicale obligatoire – {CLASSE}
+
+Bonjour,
+
+Tu passes la visite médicale obligatoire au lycée :
+{ROTATION}
+
+N’oublie surtout pas ton CARNET DE SANTÉ : sans lui, pas de visite, et il faudra prendre rendez-vous toi-même chez un médecin extérieur.
+
+Ton professeur principal t’indiquera ton heure de passage.
+
+{SIGNATURE}
+{ETABLISSEMENT}`;
+const MSGLIB=`Bonjour,
+
+Pour information, voici le calendrier des visites médicales obligatoires des élèves mineurs du lycée professionnel :
+{CALENDRIER}
+
+Rappel : chaque élève doit se présenter avec son carnet de santé. Sans celui-ci, la visite ne peut pas avoir lieu et la famille devra prendre rendez-vous auprès d’un médecin extérieur.
+
+Bien cordialement,
+{SIGNATURE}
+{ETABLISSEMENT}`;
+const fillT=(t,v)=>t.replace(/\{([A-Z_]+)\}/g,(m,k)=>v[k]??m);
+const rotShort=c=>{const r=classRot(c);return r.g.length?r.g.map(G=>`- ${fdateY(G.d)}, entre ${hm(Math.min(...G.l.map(x=>x.s.t)))} et ${hm(Math.max(...G.l.map(x=>x.s.t))+(+G.m?.dur||15))}${G.m?.salle?', salle '+G.m.salle:''}`).join('\n'):'- [date et salle à compléter]'};
+const sigTxt=()=>{const S=sender();return S.nom?S.nom+(fromIdx()<2?', DDFPT':''):''};
+const pronoteTxt=(c,elv)=>fillT(elv?(C.msgElv||MSGELV):(C.msgPar||MSGPAR),{CLASSE:c||'[classe]',ROTATION:c?rotShort(c):'- [date et salle à compléter]',SIGNATURE:sigTxt(),ETABLISSEMENT:C.nom||''});
+const calTxt=()=>{const L=classesList().filter(c=>classRot(c).g.length);return L.length?L.map(c=>c+' :\n'+rotShort(c)).join('\n'):'- [aucune rotation planifiée pour l’instant]'};
+const libTxt=()=>fillT(C.msgLib||MSGLIB,{CALENDRIER:calTxt(),SIGNATURE:sigTxt(),ETABLISSEMENT:C.nom||''});
+function libDest(){const o=[];classesList().forEach(c=>{const pp=ppOf(c);if(mailOk(pp.mail))o.push({k:'pp|'+c,l:'Prof. principal '+c,n:pp.nom,mail:pp.mail})});activeMeds().forEach(m=>o.push({k:'med|'+m.i,l:'Médecin '+(m.i+1),n:m.nom,mail:m.mail||''}));o.push({k:'inf',l:'Infirmière',n:C.inf.nom,mail:C.inf.mail||''});o.push({k:'vs',l:'Vie scolaire',n:C.vs?.nom,mail:C.vs?.mail||''});C.froms.forEach((f,i)=>o.push({k:'fr'+i,l:FROML[i],n:f.nom,mail:f.mail||''}));return o}
+function vFam(){const cl=classesList(),rc=cl.filter(c=>classRot(c).g.length);if(UI.mc===undefined||!cl.includes(UI.mc))UI.mc=rc[0]||cl[0]||'';UI.mt??='par';UI.ld??={};
+  const days=[...new Set(Object.values(P).map(k=>k.split('|')[0]))].filter(d=>d>=today()).sort();if(!days.includes(UI.md))UI.md=days[0]||'';
+  const txt=pronoteTxt(UI.mc,UI.mt==='elv'),D=libDest();
+  return`<h2>4 · Messages prêts à envoyer</h2><p class="note">Pronote pour les familles et les élèves (à copier-coller), Outlook pour l’équipe (mails préparés, expéditeur au choix). Les dates, horaires et salles se remplissent tout seuls à partir des rotations.</p>
+  <div class="card sec" style="border-color:var(--s-pnk)"><div class="bar"><h3>Pronote · parents et élèves</h3><span class="sp"></span><select id="mcS" aria-label="Classe">${cl.map(c=>`<option${c===UI.mc?' selected':''}>${esc(c)}${classRot(c).g.length?'':' (rotation à faire)'}</option>`).join('')}</select><div class="seg" role="group"><button class="chip" data-a="mt" data-t="par" aria-pressed="${UI.mt==='par'}">Parents</button><button class="chip" data-a="mt" data-t="elv" aria-pressed="${UI.mt==='elv'}">Élèves</button></div></div>
+  ${cl.length?'':'<p class="warn">Importez d’abord les élèves (2 · Élèves) pour obtenir les classes.</p>'}
+  <pre id="pnTxt" class="msgx pn">${esc(txt)}</pre>
+  <div class="bar"><button class="btn pri" data-a="cpy" data-t="pnTxt">📋 Copier le message</button><span class="sub">Puis Pronote › Communication › Discussions ou Informations : destinataires « ${UI.mt==='elv'?'élèves':'responsables'} de la classe ${esc(UI.mc||'')} », collez le texte.</span></div>
+  <details class="mtpl"><summary>Modifier le modèle ${UI.mt==='elv'?'élèves':'parents'}</summary><textarea data-f="${UI.mt==='elv'?'msgElv':'msgPar'}" rows="14" aria-label="Modèle Pronote">${esc(UI.mt==='elv'?(C.msgElv||MSGELV):(C.msgPar||MSGPAR))}</textarea><div class="bar"><span class="sub">Champs automatiques : {CLASSE} {ROTATION} {SIGNATURE} {ETABLISSEMENT}</span><span class="sp"></span>${(UI.mt==='elv'?C.msgElv:C.msgPar)?'<button class="btn sm" data-a="mtReset">Rétablir le texte d’origine</button>':''}</div></details></div>
+  <div class="card sec" style="border-color:var(--blu)"><h3>Outlook · équipe</h3><p class="note" style="margin:0 0 8px">Chaque bouton prépare un mail Outlook (.eml) prêt à envoyer, depuis l’expéditeur choisi.</p>
+  <div class="grid"><div class="fs"><h4>Professeurs principaux</h4><p class="sub" style="margin:0 0 8px">Un mail par classe avec le PDF de la rotation (heure de passage de chaque élève), le rappel du carnet de santé et la vérification des documents transmis à l’infirmière. ${cl.filter(c=>mailOk(ppOf(c).mail)).length} / ${cl.length} adresse(s) renseignée(s).</p><button class="btn pri" data-a="sub" data-sv="pp">Ouvrir l’envoi aux professeurs principaux</button></div>
+  <div class="fs"><h4>Médecins, infirmière, vie scolaire, DDFPT, secrétariat</h4><p class="sub" style="margin:0 0 8px">La programmation d’une journée (ou des jours suivants) avec le PDF : choisissez la journée ci-dessous.</p>${days.length?`<div class="chips">${days.map(d=>`<button class="chip" data-a="mdy" data-d="${d}" aria-pressed="${d===UI.md}">${esc(fdate(d))}</button>`).join('')}</div>`:'<p class="sub">Aucune journée planifiée à venir.</p>'}</div></div>
+  ${UI.md?progCard(UI.md,true):''}
+  <div class="card sec"><h3>Message d’information (conseil, direction, équipe…)</h3><p class="note" style="margin:0 0 8px">Le calendrier de toutes les classes, pour informer qui vous voulez : cochez les destinataires, ajoutez d’autres adresses si besoin (conseil pédagogique, direction, CPE…).</p>
+  <div class="dsts">${D.map(x=>`<label class="ck dstr"><input type="checkbox" data-f="ldst" data-k="${esc(x.k)}" ${UI.ld[x.k]&&mailOk(x.mail)?'checked':''} ${mailOk(x.mail)?'':'disabled'}> <span><b>${esc(x.l)}</b> <span class="sub">${esc(x.n||'')}${mailOk(x.mail)?'':' · adresse à saisir'}</span></span></label>`).join('')}</div>
+  <label style="margin-top:8px">Autres destinataires<input id="ldo" type="text" value="${esc(UI.ldo||'')}" placeholder="adresses séparées par des virgules"></label>
+  <label>Objet<input data-f="msgLibSub" value="${esc(C.msgLibSub||'Visites médicales obligatoires – calendrier')}"></label>
+  <details class="mtpl"><summary>Voir et modifier le message</summary><textarea data-f="msgLib" rows="14" aria-label="Message d’information">${esc(C.msgLib||MSGLIB)}</textarea><div class="bar"><span class="sub">Champs automatiques : {CALENDRIER} {SIGNATURE} {ETABLISSEMENT}</span><span class="sp"></span>${C.msgLib?'<button class="btn sm" data-a="libReset">Rétablir</button>':''}</div></details>
+  <pre id="libEx" class="msgx">${esc(libTxt())}</pre>
+  <div class="bar"><button class="btn pri" data-a="libMail">Préparer le mail Outlook</button><button class="btn" data-a="cpy" data-t="libEx">📋 Copier le texte</button></div></div></div>
+  <details class="card sec" id="famDet"${UI.famOpen?' open':''}><summary><b>Option : courriels des familles</b> <span class="sub">(inutile si vous passez par Pronote ; sert seulement à envoyer les attestations par mail)</span></summary>${famCard()}</details>`}
 function sigPad(i){const m=C.meds[i],d=$('#dlg');d.className='';d.innerHTML=`<div class="dh"><h3>Signature de ${esc(m.nom)}</h3></div><div class="db"><p class="note" style="margin:0">Signez dans le cadre avec la souris, le doigt ou un stylet.</p><canvas id="sigC" width="560" height="200" style="width:100%;max-width:560px;border:1px dashed var(--line);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair"></canvas></div><div class="df"><button class="btn" type="button" id="sigClr">Effacer</button><span class="sp"></span><button class="btn" data-a="close">Annuler</button><button class="btn pri" id="sigOk">Enregistrer la signature</button></div>`;d.showModal();
   const c=$('#sigC'),x=c.getContext('2d');x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0b1f4d';let dn=false,drawn=false;const pt=ev=>{const r=c.getBoundingClientRect();return[(ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height]};
   c.onpointerdown=ev=>{dn=true;drawn=true;c.setPointerCapture(ev.pointerId);x.beginPath();x.moveTo(...pt(ev))};c.onpointermove=ev=>{if(!dn)return;x.lineTo(...pt(ev));x.stroke()};c.onpointerup=c.onpointercancel=()=>{dn=false};
@@ -1235,6 +1300,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a],nav [
   const a=b.dataset.a,id=b.dataset.id;if(a==='close'){b.closest('dialog')?.close();return}if(!ready)return;
   if(a==='logo')return $('#logoIn').click();
   if(a==='nologo'){C.logo=LOGO_DEF;saveCfg();return render()}
+  if(a==='mt'){UI.mt=b.dataset.t;return render()}
+  if(a==='mdy'){UI.md=b.dataset.d;return render()}
+  if(a==='mtReset'){delete C[UI.mt==='elv'?'msgElv':'msgPar'];saveCfg();return render()}
+  if(a==='libReset'){delete C.msgLib;saveCfg();return render()}
+  if(a==='cpy'){const tx=$('#'+b.dataset.t)?.textContent||'';const ok=()=>toast('Message copié : collez-le dans Pronote (Ctrl+V)');if(navigator.clipboard?.writeText)return navigator.clipboard.writeText(tx).then(ok).catch(()=>{const ta=document.createElement('textarea');ta.value=tx;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();ok()});const ta=document.createElement('textarea');ta.value=tx;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();return ok()}
+  if(a==='libMail'){const D=libDest().filter(x=>UI.ld[x.k]&&mailOk(x.mail)).map(x=>x.mail.trim()),ex=(UI.ldo||'').split(/[,;\s]+/).filter(mailOk),to=[...new Set([...D,...ex])];if(!to.length)return toast('Cochez au moins un destinataire');if(!mailOk(sender().mail))return toast('Choisissez l’expéditeur (1 · Paramètres)');return saveFile(emlName('Information_visites_medicales'),emlBlob({to,subject:C.msgLibSub||'Visites médicales obligatoires – calendrier',body:libTxt()}))}
   if(a==='mvSl')return moveDlg(b.dataset.id);
   if(a==='plcGo'){const mi=+b.dataset.m,c=$('#plc'+mi).value,d=UI.day;if(!c)return toast('Choisissez une classe');const L=Object.values(E).filter(e=>e.classe===c&&concerne(e)&&e.statut!=='passe'),pl=L.filter(e=>P[e.id]&&!P[e.id].startsWith(d+'|'+mi+'|'));placeClassHere(c,mi,d,false);const used=new Set(Object.values(P)),left=daySlots({...C.meds[mi],i:mi},d).filter(x=>!used.has(x.k)).length;if(pl.length&&left)setTimeout(()=>confirmBox(`${pl.length} autre(s) élève(s) de ${c} ont déjà un créneau un autre jour (ou chez un autre médecin). Les déplacer aussi sur cette journée ? Il reste ${left} créneau(x) libre(s).`,()=>placeClassHere(c,mi,d,true)),300);return}
   if(a==='mdAdd'){const i=+b.dataset.m,v=$('#mdd'+i).value,k=$('#mdp'+i).value;if(!v)return toast('Choisissez une date');if(!(C.meds[i].nom||'').trim())return toast('Indiquez d’abord le nom du médecin');const nw=!C.dates.includes(v);if(nw){C.dates.push(v);C.dates.sort();C.pres[v]={};C.meds.forEach((x,j)=>{if(j!==i)C.pres[v][j]='x'})}C.pres[v]={...(C.pres[v]||{}),[i]:k};saveCfg();render();return toast(`${C.meds[i].nom} : ${fdate(v)} (${PRES[k].toLowerCase()}) ajouté`)}
@@ -1389,6 +1460,9 @@ if(t.id==='dsto'){UI.dsto=t.value;const b=$('[data-a=sendAll]');if(b)b.disabled=
   if(t.id==='ac'){UI.ac=t.value;return render()}
   if(t.id==='q'){UI.q=t.value;const p=t.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p);return}
   if(t.dataset.f==='ppNom'||t.dataset.f==='ppMail'){const c=t.dataset.c;C.pp={...C.pp,[c]:{...ppOf(c),[t.dataset.f==='ppNom'?'nom':'mail']:t.value.trim()}};saveCfg();{const r=t.closest('.ppr');if(r){const pp=ppOf(c),ok=mailOk(pp.mail);r.classList.toggle('on',ok);r.lastElementChild.innerHTML=ok?'<span class="pill st-passe">complet</span>':pp.mail?'<span class="pill st-absent">adresse à compléter</span>':''}}return}
+  if(t.dataset.f==='msgPar'||t.dataset.f==='msgElv'){C[t.dataset.f]=t.value;saveCfg();const x=$('#pnTxt');if(x)x.textContent=pronoteTxt(UI.mc,UI.mt==='elv');return}
+  if(t.dataset.f==='msgLib'||t.dataset.f==='msgLibSub'){C[t.dataset.f]=t.value;saveCfg();const x=$('#libEx');if(x)x.textContent=libTxt();return}
+  if(t.id==='ldo'){UI.ldo=t.value;return}
   if(t.dataset.f==='progMsg'){C.progMsg=t.value;saveCfg();const x=$('#progEx');if(x)x.textContent=progBody(progDays(UI.jd,UI.pm));return}
   if(t.dataset.f==='ppMsg'){C.ppMsg=t.value;saveCfg();const x=$('#ppEx');if(x)x.textContent=ppSample().x;return}
   if(t.dataset.f==='famMsg'){C.famMsg=t.value;saveCfg();return}
@@ -1401,7 +1475,8 @@ if(t.id==='dsto'){UI.dsto=t.value;const b=$('[data-a=sendAll]');if(b)b.disabled=
   else if(f==='pon'){m.pauses[j].on=t.checked;t.parentNode.classList.toggle('off',!t.checked)}else if(f==='pd')m.pauses[j].d=t.value;else if(f==='pf')m.pauses[j].f=t.value;else if(f==='pl')m.pauses[j].l=t.value;
   if(i>=0&&$('#calc'+i)){$('#calc'+i).textContent=calcTxt(i);const s=t.closest('.med')?.querySelector('h3 span');if(s)s.textContent=m.nom.trim()?'présent':'non renseigné'}
   saveCfg()});
-document.addEventListener('change',ev=>{const t=ev.target,f=t.dataset.f;if(t.id==='ayS'){UI.ay=t.value;UI.ac='';return render()}if(t.id==='vfm'){UI.vm=+t.value;UI.vd='';return render()}if(t.id==='vfd'){UI.vd=t.value;return render()}if(f==='acctRole'){window.claude.hosted.admin.setRole(t.dataset.u,t.value).then(()=>{toast('Rôle modifié');acctLoad()}).catch(x=>{toast(x.message);acctLoad()});return}if(t.id==='refIn'){const fl=t.files[0];t.value='';if(fl)refUpload(fl);return}if(t.id==='edtIn'){const fl=t.files[0];t.value='';if(fl)readEdt(fl);return}
+document.addEventListener('toggle',ev=>{if(ev.target.id==='famDet')UI.famOpen=ev.target.open},true);
+document.addEventListener('change',ev=>{const t=ev.target,f=t.dataset.f;if(t.id==='mcS'){UI.mc=t.value.replace(/ \(rotation à faire\)$/,'');return render()}if(f==='ldst'){UI.ld={...UI.ld,[t.dataset.k]:t.checked};return}if(t.id==='ayS'){UI.ay=t.value;UI.ac='';return render()}if(t.id==='vfm'){UI.vm=+t.value;UI.vd='';return render()}if(t.id==='vfd'){UI.vd=t.value;return render()}if(f==='acctRole'){window.claude.hosted.admin.setRole(t.dataset.u,t.value).then(()=>{toast('Rôle modifié');acctLoad()}).catch(x=>{toast(x.message);acctLoad()});return}if(t.id==='refIn'){const fl=t.files[0];t.value='';if(fl)refUpload(fl);return}if(t.id==='edtIn'){const fl=t.files[0];t.value='';if(fl)readEdt(fl);return}
   if(t.id==='mc'){UI.mc=t.value;return render()}
   if(f==='hideFin'){UI.ch=t.checked;return render()}
   if(f==='frSel'){try{localStorage.setItem('vm-from',t.value)}catch(x){}return render()}
