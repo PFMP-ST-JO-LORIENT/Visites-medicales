@@ -175,7 +175,8 @@
   }
 
   /* ---------------- base de données (même interface que dans Claude) ---------------- */
-  const cache = {}, subs = {};
+  const cache = {}, subs = {}, enCours = new Map();
+  const cle = (c, id) => c + '\u0000' + id;
   let charge = false, canal = null, coupe = false;
   const col = c => (cache[c] = cache[c] || new Map());
   const docSnap = (c, id) => { const v = col(c).get(id); return { id, exists: v !== undefined, data: () => v }; };
@@ -186,10 +187,10 @@
     for (;;) {
       const { data, error } = await sb.from('docs').select('col,id,data').order('col').order('id').range(de, de + 999);
       if (error) throw error;
-      for (const x of data) { const o = col(x.col).get(x.id); if (o === undefined || JSON.stringify(o) !== JSON.stringify(x.data)) { col(x.col).set(x.id, x.data); chg.add(x.col); } vu.add(x.col + '\u0000' + x.id); }
+      for (const x of data) { if (enCours.has(cle(x.col, x.id))) { vu.add(cle(x.col, x.id)); continue; } const o = col(x.col).get(x.id); if (o === undefined || JSON.stringify(o) !== JSON.stringify(x.data)) { col(x.col).set(x.id, x.data); chg.add(x.col); } vu.add(x.col + '\u0000' + x.id); }
       if (data.length < 1000) break; de += 1000;
     }
-    for (const [c, m] of Object.entries(cache)) for (const id of [...m.keys()]) if (!vu.has(c + '\u0000' + id)) { m.delete(id); chg.add(c); }
+    for (const [c, m] of Object.entries(cache)) for (const id of [...m.keys()]) if (!vu.has(c + '\u0000' + id) && !enCours.has(cle(c, id))) { m.delete(id); chg.add(c); }
     charge = true; window.claude.hosted && (window.claude.hosted.lu = new Date());
     (premier ? Object.keys(subs).concat(Object.keys(cache)) : [...chg]).forEach(emit);
   }
@@ -197,7 +198,7 @@
     canal = sb.channel('docs-' + Math.random().toString(36).slice(2))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'docs' }, p => {
         if (p.eventType === 'DELETE') { const o = p.old || {}; if (o.col) { col(o.col).delete(o.id); emit(o.col); } }
-        else { const n = p.new; col(n.col).set(n.id, n.data); emit(n.col); }
+        else { const n = p.new; if (enCours.has(cle(n.col, n.id))) return; col(n.col).set(n.id, n.data); emit(n.col); }
       })
       .subscribe(st => {
         if (st === 'SUBSCRIBED') { if (coupe) { coupe = false; chargerTout().catch(() => {}); } }
@@ -210,11 +211,25 @@
   window.addEventListener('focus', () => { if (charge) chargerTout().catch(() => {}); });
   window.addEventListener('online', () => { if (charge) chargerTout().catch(() => {}); });
   const erreur = e => { const x = new Error(e && e.message || 'erreur'); x.code = (e && e.code === '42501') || /row-level security|permission/i.test(x.message) ? 'denied' : /quota|space|size/i.test(x.message) ? 'quota_exceeded' : 'network'; return x; };
-  async function ecrire(c, id, obj) {
-    const { error } = await sb.from('docs').upsert({ col: c, id, data: obj }, { onConflict: 'col,id' });
-    if (error) throw erreur(error);
-    col(c).set(id, obj); emit(c);
+  // écriture « optimiste » : la donnée reste affichée pendant l'envoi ; une relecture du serveur ne l'efface pas
+  async function ecrireLot(c, items) {
+    const avant = items.map(([id]) => [id, col(c).get(id)]);
+    items.forEach(([id, obj]) => { col(c).set(id, obj); enCours.set(cle(c, id), (enCours.get(cle(c, id)) || 0) + 1); });
+    emit(c);
+    try {
+      for (let i = 0; i < items.length; i += 200) {
+        const rows = items.slice(i, i + 200).map(([id, obj]) => ({ col: c, id, data: obj }));
+        const { error } = await sb.from('docs').upsert(rows.length === 1 ? rows[0] : rows, { onConflict: 'col,id' });
+        if (error) throw erreur(error);
+      }
+    } catch (e) {
+      avant.forEach(([id, v]) => { if (v === undefined) col(c).delete(id); else col(c).set(id, v); });
+      emit(c); throw e;
+    } finally {
+      items.forEach(([id]) => { const k = cle(c, id), n = (enCours.get(k) || 1) - 1; if (n > 0) enCours.set(k, n); else enCours.delete(k); });
+    }
   }
+  const ecrire = (c, id, obj) => ecrireLot(c, [[id, obj]]);
   async function effacer(c, id) {
     const { error } = await sb.from('docs').delete().eq('col', c).eq('id', id);
     if (error) throw erreur(error);
@@ -226,6 +241,8 @@
     onSnapshot(cb) { (subs[c] = subs[c] || []).push(() => cb(docSnap(c, id))); if (charge) cb(docSnap(c, id)); return () => {}; }
   });
   const db = {
+    setMany: (c, items) => ecrireLot(c, items.map(([id, o]) => [id, JSON.parse(JSON.stringify(o))])),
+    pending: () => enCours.size,
     collection: c => ({ doc: id => ref(c, id), onSnapshot(cb) { (subs[c] = subs[c] || []).push(() => cb(snap(c))); if (charge) cb(snap(c)); return () => {}; } }),
     doc: path => { const [c, id] = path.split('/'); return ref(c, id); }
   };
@@ -342,3 +359,6 @@
   document.addEventListener('visibilitychange', check);
   window.addEventListener('focus', check);
 })();
+
+/* ne pas fermer la page pendant un enregistrement */
+window.addEventListener('beforeunload', e => { try { if (window.__vmPending && window.__vmPending() > 0) { e.preventDefault(); e.returnValue = ''; } } catch (x) {} });

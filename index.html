@@ -203,7 +203,7 @@ pre.pn{white-space:pre-wrap;font:15px/1.5 system-ui,sans-serif;background:#fff8f
 .slg td{vertical-align:top;min-width:200px}.slg select{margin-top:6px;width:100%}.slc{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--blu);background:color-mix(in srgb,var(--blu) 8%,transparent);border-radius:999px;padding:2px 8px;margin:4px 4px 0 0;font-weight:700;font-size:13px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<meta name="vm-version" content="2026-12-28T20:11:12Z">
+<meta name="vm-version" content="2026-12-28T20:22:52Z">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
@@ -278,6 +278,8 @@ C=norm({});
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({C,E,P,A,JV}))}catch(e){}}
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){C=norm(j.C);E=j.E||{};P=j.P||{};A=j.A||{};JV=j.JV||{}}}catch(e){}}
 let cfgT;function saveCfg(){if(!ready)return;clearTimeout(cfgT);cfgT=setTimeout(()=>{if(local)return saveLocal();db.doc('config/etab').set(JSON.parse(JSON.stringify(C))).catch(err)},500);paintHead()}
+function saveMany(L){if(!L.length)return;L.forEach(e=>E[e.id]=e);if(local)return saveLocal();if(!db.setMany){L.forEach(e=>db.doc('eleves/'+e.id).set(JSON.parse(JSON.stringify(e))).catch(err));return}
+  WR.n++;setSync('Enregistrement de '+L.length+' élève(s)…');db.setMany('eleves',L.map(e=>[e.id,e])).then(()=>{WR.n--;WR.ok=new Date();setSync('Synchronisé');toast('✔ '+L.length+' élève(s) enregistré(s) sur le serveur')},x=>{WR.n--;WR.fail++;WR.err=x?.message||String(x);setSync('Erreur d’enregistrement');err(x)})}
 function saveEl(e){E[e.id]=e;if(local)return saveLocal();return db.doc('eleves/'+e.id).set(JSON.parse(JSON.stringify(e))).catch(err)}
 const canRestore=()=>!window.claude?.hosted||window.claude.hosted.role==='admin';
 async function bkSave(){if(!window.JSZip)return toast('Module zip en cours de chargement, réessayez');toast('Préparation de la sauvegarde…');const z=new JSZip(),files={};let nf=0,ko=0;
@@ -347,6 +349,7 @@ async function start(){
     window.claude.use('downloads').then(d=>{dlNs=d}).catch(()=>{});
   }
   try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
+  window.__vmPending=()=>WR.n+(db?.pending?db.pending():0);
   if(db){const d0=db.doc.bind(db);db.doc=path=>{const r=d0(path),w=f=>(...a)=>{WR.n++;return Promise.resolve(f.apply(r,a)).then(x=>{WR.n--;WR.ok=new Date();return x},x=>{WR.n--;WR.fail++;WR.err=x?.message||String(x);throw x})};return Object.assign(Object.create(r),{set:w(r.set),delete:w(r.delete)})}}
   if(ready)return;
   if(!db){clearTimeout(to);if(H){setSync('Base indisponible');return}return goLocal()}
@@ -1296,7 +1299,8 @@ async function readRows(file){const buf=await file.arrayBuffer();if(/\.xlsx?$/i.
 async function readImport(file){try{loadTable(await readRows(file))}catch(x){toast('Fichier illisible : '+(x?.message||'erreur'))}}
 async function readResp(file){try{loadResp(await readRows(file))}catch(x){toast('Fichier illisible : '+(x?.message||'erreur'))}}
 function doImport(){const st=impStudents(false),I=UI.imp,key=x=>nrm(x.nom)+'|'+nrm(x.prenom)+'|'+nrm(x.classe),ex={};Object.values(E).forEach(e=>ex[key(e)]=e);let n=0,u=0,cc=false;const seen=new Set();
-  for(const x of st){seen.add(key(x));if(addClass(x.classe))cc=true;const old=ex[key(x)];if(old){saveEl({...old,naiss:x.naiss||old.naiss,maj:x.maj||false,regime:x.regime||old.regime||''});u++}else{saveEl({id:uid(),...x,statut:''});n++}}
+  const lot=[];for(const x of st){seen.add(key(x));if(addClass(x.classe))cc=true;const old=ex[key(x)];if(old){lot.push({...old,naiss:x.naiss||old.naiss,maj:x.maj||false,regime:x.regime||old.regime||''});u++}else{lot.push({id:uid(),...x,statut:''});n++}}
+  saveMany(lot);
   let r=0;if(I.purge){const cls=new Set(st.map(x=>x.classe));Object.values(E).forEach(e=>{if(cls.has(e.classe)&&!seen.has(key(e))&&!e.avis&&!e.scan&&e.statut!=='passe'){delEl(e.id);if(P[e.id])delete P[e.id];r++}});if(r)savePlan()}
   if(cc)saveCfg();UI.imp=null;render();toast(`${n} élève(s) ajouté(s), ${u} mis à jour${r?', '+r+' retiré(s)':''}`)}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a],nav [data-v]');if(!b)return;
