@@ -143,7 +143,7 @@
     if (document.getElementById('hBar')) return;
     styler();
     const b = document.createElement('div'); b.id = 'hBar';
-    b.innerHTML = `<span>${esc(membre.nom || session.user.email)}${membre.role === 'admin' && !/admin/i.test(membre.nom || '') ? ' · administration' : ''}</span><button type="button" data-h="inst" hidden>📲 Installer l’application</button><button type="button" data-h="mdp">Mot de passe</button><button type="button" data-h="out">Se déconnecter</button>`;
+    b.innerHTML = `<span>${esc(membre.nom || session.user.email)}${membre.role === 'admin' && !/admin/i.test(membre.nom || '') ? ' · administration' : membre.role === 'lecture' ? ' · consultation seule' : ''}</span><button type="button" data-h="inst" hidden>📲 Installer l’application</button><button type="button" data-h="mdp">Mot de passe</button><button type="button" data-h="out">Se déconnecter</button>`;
     b.querySelector('[data-h=mdp]').onclick = changerMdp; b.querySelector('[data-h=out]').onclick = sortir;
     b.querySelector('[data-h=inst]').onclick = installer;
     document.body.appendChild(b); majInst();
@@ -292,7 +292,7 @@
       const [m, i] = await Promise.all([sb.from('membres').select('*').order('created_at'), sb.from('invitations').select('*').order('created_at')]);
       return { membres: ok(m) || [], invitations: ok(i) || [] };
     },
-    async invite({ email, nom, role }) { ok(await sb.from('invitations').upsert({ email: String(email).trim().toLowerCase(), nom: nom || '', role: role === 'admin' ? 'admin' : 'equipe' })); },
+    async invite({ email, nom, role }) { ok(await sb.from('invitations').upsert({ email: String(email).trim().toLowerCase(), nom: nom || '', role: role === 'admin' ? 'admin' : role === 'lecture' ? 'lecture' : 'equipe' })); },
     async uninvite(email) { ok(await sb.from('invitations').delete().eq('email', email)); },
     async remove(user_id) { ok(await sb.rpc('retirer_membre', { p_user: user_id })); },
     async setRole(user_id, role) { ok(await sb.rpc('changer_role', { p_user: user_id, p_role: role })); },
