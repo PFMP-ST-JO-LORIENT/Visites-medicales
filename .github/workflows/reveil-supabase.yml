@@ -17,13 +17,15 @@ jobs:
         run: |
           URL=$(sed -n "s/.*url: *'\([^']*\)'.*/\1/p" config.js)
           CLE=$(sed -n "s/.*cle: *'\([^']*\)'.*/\1/p" config.js)
+          REF=$(echo "$URL" | sed -E 's#https://([^.]+)\..*#\1#')
           for i in 1 2 3; do
-            CODE=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/docs?select=id&limit=1" -H "apikey: $CLE" -H "Authorization: Bearer $CLE")
-            echo "Tentative $i : réponse $CODE"
-            [ "$CODE" = "200" ] && exit 0
+            CODE=$(curl -s -o rep.txt -w '%{http_code}' "$URL/rest/v1/docs?select=id&limit=1" -H "apikey: $CLE")
+            echo "Tentative $i : réponse $CODE $(head -c 150 rep.txt)"
+            # 200 : la base a répondu ; 401/403 avec un message de la base (« code ») : elle a répondu aussi (accès refusé à l'anonyme, normal)
+            if [ "$CODE" = "200" ] || { [ "$CODE" = "401" -o "$CODE" = "403" ] && grep -q '"code"' rep.txt; }; then echo "Base active"; exit 0; fi
             sleep 60
           done
-          echo "::error::La base Supabase ne répond pas (code $CODE). Ouvrez supabase.com › projet Visites Médicales › Restore project."
+          echo "::error::La base Supabase est en pause ou ne répond pas (code $CODE). Pour la réactiver : https://supabase.com/dashboard/project/$REF puis cliquer sur Restore project."
           exit 1
       - name: Garder le réveil actif (GitHub suspend les tâches planifiées après 60 jours sans activité)
         run: |
